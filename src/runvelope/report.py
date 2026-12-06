@@ -35,7 +35,7 @@ function ramTier(n){return n<=1?Math.max(.25,Math.ceil(n*4)/4):2**Math.ceil(Math
 function update(){
  const n=Number(target.value); if(!Number.isInteger(n)||n<1||n>100000){target.setCustomValidity('Use a whole number from 1 to 100000.');return;}
  target.setCustomValidity('');slider.value=Math.min(128,n);
- const r=n/observed,m=receipt.metrics,ram=m.peak_rss_bytes/1073741824*r,cpu=m.p95_cpu_cores*r,peak=m.peak_cpu_cores*r;
+ const r=n/observed,m=receipt.metrics,ram=m.peak_rss_bytes/1073741824*r,cpu=m.p95_cpu_cores*r,peak=((m.cpu_intervals>=20?(m.p99_cpu_cores??m.p95_cpu_cores):m.p95_cpu_cores))*r;
  const levels=[[cpu/.9,ram*1.1+.25],[cpu/.65,ram*1.35+.25],[Math.max(cpu,peak)/.5,ram*1.75+.25]];
  ['minimum','comfortable','burst'].forEach((key,i)=>{
   const spec={vcpu:Math.max(1,Math.ceil(levels[i][0])),memory_gib:ramTier(levels[i][1])};
@@ -100,7 +100,7 @@ def render(receipt):
 <div class="note" id="scenario-note">Estimates for the captured load.</div><section class="cards" aria-live="polite">{"".join(cards)}</section>
 <p class="note">The target control assumes independent jobs scale linearly. A shared server, batching, caching, or remote API limits can behave differently. These are estimates, not proven minimum or maximum specifications.</p>
 {warnings}<div class="charts">{charts}</div>
-<details><summary>How were these sizes calculated?</summary><p class="note">CPU: p95 / 90% for minimum, p95 / 65% for comfortable, peak / 50% for burst. RAM: peak × 1.10 / 1.35 / 1.75 respectively, plus 0.25 GiB OS allowance. CPU rounds up to whole cores; RAM rounds up to allocation tiers. At a different target load, both measured CPU and RAM scale by target / observed concurrency.</p></details>
+<details><summary>How were these sizes calculated?</summary><p class="note">CPU: p95 / 90% for minimum, p95 / 65% for comfortable, p99 / 50% for burst after 20 CPU intervals (otherwise provisional p95 / 50%). RAM: peak × 1.10 / 1.35 / 1.75 respectively, plus 0.25 GiB OS allowance. CPU rounds up to whole cores; RAM rounds up to allocation tiers. At a different target load, both measured CPU and RAM scale by target / observed concurrency.</p></details>
 <details><summary>What was not measured?</summary><p class="note">{e(", ".join(receipt["not_measured"]))}. Short-lived processes and bursts can fall between samples. RSS may double-count shared pages. CPU performance differs across machines. The test host has {e(receipt["host"]["usable_cpu_cores"])} available CPU cores and {receipt["host"]["memory_bytes"]/GIB:.1f} GiB RAM.</p></details>
 <button type="button" id="download">Download this scenario ↓</button><noscript><p>The saved suggestions and charts work without JavaScript. Enable it to adjust target jobs and export a scenario.</p></noscript>
 <footer><span>Runvelope / experimental v{e(receipt["tool_version"])}</span><span>Created {e(receipt["created_at"])}</span><a href="https://clickdz.ai" rel="noreferrer">By Clickdz.ai</a></footer>

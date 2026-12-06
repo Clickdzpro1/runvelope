@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import sys
+import subprocess
 import tempfile
 import time
 import unittest
@@ -16,7 +17,7 @@ from runvelope.sizing import GIB, memory_tier, sizes
 
 class SizingTests(unittest.TestCase):
     def test_rounding_and_headroom(self):
-        m = {"peak_rss_bytes": GIB, "p95_cpu_cores": 1.2, "peak_cpu_cores": 2.1}
+        m = {"peak_rss_bytes": GIB, "p95_cpu_cores": 1.2, "peak_cpu_cores": 2.1, "p99_cpu_cores": 2.1, "cpu_intervals": 40}
         result = sizes(m)
         self.assertEqual(result["minimum"], {"vcpu": 2, "memory_gib": 2.0})
         self.assertEqual(result["comfortable"], {"vcpu": 2, "memory_gib": 2.0})
@@ -31,7 +32,7 @@ class SizingTests(unittest.TestCase):
             self.assertGreaterEqual(memory_tier(value), value)
 
     def test_observed_concurrency_is_baseline(self):
-        m = {"peak_rss_bytes": GIB, "p95_cpu_cores": 1.2, "peak_cpu_cores": 2.1}
+        m = {"peak_rss_bytes": GIB, "p95_cpu_cores": 1.2, "peak_cpu_cores": 2.1, "p99_cpu_cores": 2.1, "cpu_intervals": 40}
         self.assertEqual(sizes(m, 4, 4), sizes(m, 1, 1))
 
 
@@ -105,6 +106,45 @@ class IntegrationTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(main(["install-skill", "--directory", directory]), 2)
             self.assertEqual(target.read_text(), "my existing edits")
+
+
+
+class AuditRegressionTests(unittest.TestCase):
+    def test_short_capture_ignores_a_single_cpu_spike_for_burst(self):
+        metrics = {"peak_rss_bytes": GIB, "p95_cpu_cores": .2,
+                   "peak_cpu_cores": 8, "p99_cpu_cores": 7, "cpu_intervals": 8}
+        self.assertEqual(sizes(metrics)["burst"]["vcpu"], 1)
+        metrics["peak_cpu_cores"] = .3
+        self.assertEqual(sizes(metrics)["burst"]["vcpu"], 1)
+        metrics["cpu_intervals"] = 20
+        self.assertEqual(sizes(metrics)["burst"]["vcpu"], 14)
+
+    def test_workload_stdout_is_hidden_and_stderr_is_visible(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, "-m", "runvelope", "run", "--duration", "2",
+                 "--output", str(Path(directory)/"capture"), "--", sys.executable, "-c",
+                 "import time,sys; print('LEAKED',flush=True); print('EXPECTED_WARNING',file=sys.stderr,flush=True); time.sleep(.3)"],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("LEAKED", result.stdout)
+            self.assertIn("EXPECTED_WARNING", result.stderr)
+
+    def test_report_adds_html_and_checks_the_resolved_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)/"report"
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = main(["report", str(Path(__file__).resolve().parents[1]/"docs/demo.json"), "--output", str(output)])
+            self.assertEqual(code, 0)
+            self.assertFalse(output.exists())
+            html_path = Path(str(output)+".html")
+            self.assertIn("<!doctype html>", html_path.read_text(encoding="utf-8"))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["report", str(Path(__file__).resolve().parents[1]/"docs/demo.json"), "--output", str(output)]), 2)
+
+    def test_old_receipt_falls_back_to_p95(self):
+        metrics = {"peak_rss_bytes": GIB, "p95_cpu_cores": .2, "peak_cpu_cores": 8, "cpu_intervals": 40}
+        self.assertEqual(sizes(metrics)["burst"]["vcpu"], 1)
 
 
 if __name__ == "__main__":

@@ -38,7 +38,7 @@ Or use uv without a permanent installation:
 uv run --project . runvelope run --duration 30 -- python examples/workload.py --seconds 35 --workers 2
 ```
 
-Open `runvelope-receipt.html` in any modern browser. The matching JSON is the machine-readable receipt.
+The `run` command writes `runvelope-receipt.html` by default. The `report` command writes `runvelope-report.html` by default and appends `.html` to an output name without that suffix. Open the HTML in any modern browser. The matching JSON is the machine-readable receipt.
 
 On Windows, double-click **install.cmd** to install the CLI and its agent skill for this checkout. On macOS/Linux run `sh install.sh`. The installers require Python and create an isolated `.venv`; the skill goes into `.agents/skills/runvelope` in this checkout. They do not modify your global agent settings.
 
@@ -52,7 +52,7 @@ runvelope report agent-size.json --target-concurrency 8 --output agent-8.html
 
 **The command starts real work.** It may incur API charges or change data. Run workloads you trust. The collector ends when the root command exits or the capture window ends, then stops its observed descendants. For servers, generate representative requests during capture; measuring an idle server will produce an idle-server estimate.
 
-Arguments after `--` are passed directly, without a shell. Use an explicit interpreter or executable. Windows npm commands may require `cmd /c npm run start`. Shell expansions and pipelines require an explicit shell. Application stdout/stderr remain in your terminal; they are not stored in receipts. Existing receipts are preserved unless you pass `--force`.
+Arguments after `--` are passed directly, without a shell. Use an explicit interpreter or executable. Windows npm commands may require `cmd /c npm run start`. Shell expansions and pipelines require an explicit shell. Workload stdout is discarded so it cannot mix into the summary. Workload stderr remains visible in your terminal. Neither is stored in receipts. Existing receipts are preserved unless you pass `--force`.
 
 ## One skill, your agent
 
@@ -71,7 +71,7 @@ CPU is cumulative user + system time divided by elapsed wall time, summed across
 | --- | --- | --- |
 | Minimum candidate | p95 observed cores / 0.90 | Peak RSS × 1.10 + 0.25 GiB |
 | Comfortable starting point | p95 observed cores / 0.65 | Peak RSS × 1.35 + 0.25 GiB |
-| Burst headroom | Peak observed cores / 0.50 | Peak RSS × 1.75 + 0.25 GiB |
+| Burst headroom | p99 cores / 0.50 after 20 intervals; otherwise provisional p95 / 0.50 | Peak RSS × 1.75 + 0.25 GiB |
 
 CPU rounds up to whole vCPUs (at least one). RAM rounds up to quarter-GiB steps through 1 GiB, then powers of two. The 0.25 GiB allowance is a small OS/runtime reserve; real operating systems and sidecars may need more. These are inspectable heuristics, not performance guarantees or vendor recommendations.
 

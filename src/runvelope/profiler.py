@@ -70,7 +70,7 @@ def profile(command, duration=30, interval=0.25, label="Local workload",
     host = host_info()
     started_at = datetime.now(timezone.utc).isoformat()
     process = subprocess.Popen(
-        command, shell=False,
+        command, shell=False, stdout=subprocess.DEVNULL, stderr=None,
         start_new_session=os.name != "nt",
         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
     )

@@ -71,6 +71,10 @@ def parser():
 def print_result(receipt):
     print("\nRunvelope / " + receipt["label"])
     print(f'Measured {receipt["duration_seconds"]:.1f}s | peak RAM {receipt["metrics"]["peak_rss_bytes"] / 1024**2:.0f} MiB | p95 CPU {receipt["metrics"]["p95_cpu_cores"]:.2f} cores')
+    observed = receipt["workload"]["observed_concurrency"]
+    target = receipt["workload"]["target_concurrency"]
+    if target != observed:
+        print(f"  Linear estimate: {observed} observed -> {target} target jobs; not a measured load test.")
     for name, size in receipt["recommendations"].items():
         print(f'  {name:12} {size["vcpu"]} vCPU / {size["memory_gib"]:g} GiB RAM')
     for warning in receipt["warnings"]:
@@ -90,6 +94,8 @@ def main(argv=None):
             print(f"Installed Runvelope skill: {target}")
             return 0
         if args.action == "report":
+            if args.output.suffix.lower() != ".html":
+                args.output = Path(str(args.output) + ".html")
             if args.output.exists() and not args.force:
                 raise ValueError("Output exists. Choose another path or use --force.")
             receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
