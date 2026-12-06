@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "runvelope"
+version = "0.1.0"
+description = "A local machine receipt for any app or agent."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Fateh Sayad"}]
+dependencies = ["psutil>=6.1,<8"]
+keywords = ["profiling", "agents", "capacity-planning", "developer-tools"]
+
+[project.scripts]
+runvelope = "runvelope.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+runvelope = ["skill/SKILL.md"]

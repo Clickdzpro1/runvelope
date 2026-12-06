@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "tool": "runvelope",
+  "tool_version": "0.1.0",
+  "created_at": "2026-12-06T16:59:05.152018+00:00",
+  "label": "Runvelope demo by Clickdz.ai",
+  "status": "window_complete",
+  "exit_code": null,
+  "duration_seconds": 3.187,
+  "host": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "logical_cpus": 28,
+    "usable_cpu_cores": 28.0,
+    "memory_bytes": 34138701824,
+    "cgroup_v2_limit_detected": false
+  },
+  "workload": {
+    "observed_concurrency": 1,
+    "target_concurrency": 1
+  },
+  "metrics": {
+    "peak_rss_bytes": 219295744,
+    "p95_rss_bytes": 219295744,
+    "p95_cpu_cores": 0.5605,
+    "peak_cpu_cores": 0.6673,
+    "mean_cpu_cores": 0.3517,
+    "peak_processes": 6,
+    "cpu_intervals": 10
+  },
+  "samples": [
+    {
+      "seconds": 0.0,
+      "cpu_cores": null,
+      "rss_bytes": 15626240,
+      "processes": 2,
+      "host_cpu_percent": 13.0,
+      "host_available_bytes": 9556615168
+    },
+    {
+      "seconds": 0.281,
+      "cpu_cores": 0.6673,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 11.6,
+      "host_available_bytes": 9382993920
+    },
+    {
+      "seconds": 0.578,
+      "cpu_cores": 0.4209,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 5.9,
+      "host_available_bytes": 9377579008
+    },
+    {
+      "seconds": 0.906,
+      "cpu_cores": 0.1905,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 5.4,
+      "host_available_bytes": 9387520000
+    },
+    {
+      "seconds": 1.25,
+      "cpu_cores": 0.2725,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 5.0,
+      "host_available_bytes": 9389985792
+    },
+    {
+      "seconds": 1.593,
+      "cpu_cores": 0.3189,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 8.7,
+      "host_available_bytes": 9378455552
+    },
+    {
+      "seconds": 1.953,
+      "cpu_cores": 0.217,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 5.8,
+      "host_available_bytes": 9372418048
+    },
+    {
+      "seconds": 2.297,
+      "cpu_cores": 0.4088,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 10.7,
+      "host_available_bytes": 9372192768
+    },
+    {
+      "seconds": 2.64,
+      "cpu_cores": 0.3189,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 7.7,
+      "host_available_bytes": 9367543808
+    },
+    {
+      "seconds": 2.984,
+      "cpu_cores": 0.2725,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 9.2,
+      "host_available_bytes": 9367031808
+    },
+    {
+      "seconds": 3.093,
+      "cpu_cores": 0.43,
+      "rss_bytes": 219295744,
+      "processes": 6,
+      "host_cpu_percent": 9.0,
+      "host_available_bytes": 9364873216
+    }
+  ],
+  "warnings": [
+    "Short run: capture at least 30 seconds of representative work, including startup."
+  ],
+  "not_measured": [
+    "GPU / VRAM",
+    "Disk capacity and IOPS",
+    "Network throughput",
+    "Remote API capacity, latency, tokens and cost",
+    "Service-level objectives"
+  ],
+  "recommendations": {
+    "minimum": {
+      "vcpu": 1,
+      "memory_gib": 0.5
+    },
+    "comfortable": {
+      "vcpu": 1,
+      "memory_gib": 0.75
+    },
+    "burst": {
+      "vcpu": 2,
+      "memory_gib": 0.75
+    }
+  }
+}
