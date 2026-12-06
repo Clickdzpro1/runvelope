@@ -112,4 +112,4 @@ If Runvelope helps you choose a smaller server or understand your agent's footpr
 
 **Is it a benchmark or load generator?** It is a process-tree resource profiler and machine-sizing assistant. Supply your own representative work or load test.
 
-An open-source tool by **[Clickdz.ai](https://clickdz.ai)**. Created by **Fateh Sayad**, founder of [MAX](https://maxforce.dev).
+An open-source tool by **[Clickdz.ai](https://clickdz.ai)**.
